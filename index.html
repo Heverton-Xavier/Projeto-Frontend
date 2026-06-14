@@ -1,13 +1,493 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Faturamento de Vendas</title>
+    <title>Faturamento de Vendas - ADS Senac</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .form-body {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-calcular {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-calcular:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-calcular:active {
+            transform: translateY(0);
+        }
+
+        .resultado {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .resultado p {
+            font-size: 18px;
+            color: #333;
+        }
+
+        .resultado span {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .popup-notificacao {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(100%);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            font-weight: bold;
+        }
+
+        .popup-notificacao.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+        }
+
+        .popup-notificacao .icone {
+            font-size: 24px;
+        }
+
+        .popup-notificacao .texto {
+            font-size: 14px;
+        }
+
+        .popup-notificacao .fechar {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 20px;
+            padding: 4px 10px;
+            font-size: 12px;
+            transition: background 0.2s;
+        }
+
+        .popup-notificacao .fechar:hover {
+            background: rgba(255,255,255,0.4);
+        }
+
+        .instrucoes {
+            margin-top: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .instrucoes h3 {
+            color: #667eea;
+            font-size: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .instrucoes ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .instrucoes li {
+            padding: 8px 0;
+            font-size: 14px;
+            color: #555;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .instrucoes li:last-child {
+            border-bottom: none;
+        }
+
+        .instrucoes .emoji {
+            font-size: 18px;
+            min-width: 30px;
+        }
+
+        .produtos-grid {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .produtos-grid h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .produtos-grid .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 8px;
+        }
+
+        .produtos-grid .produto-item {
+            font-size: 12px;
+            padding: 5px;
+            background: white;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .cupom-valido {
+            background: #e8f5e9;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .cupom-valido strong {
+            color: #4caf50;
+        }
+
+        .borda-vermelha {
+            border: 2px solid #f44336 !important;
+            background-color: #ffebee;
+        }
+
+        .borda-verde {
+            border: 2px solid #4caf50 !important;
+            background-color: #e8f5e9;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            font-size: 12px;
+            color: #888;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        @media (max-width: 480px) {
+            .form-body {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 22px;
+            }
+            
+            .resultado span {
+                font-size: 28px;
+            }
+
+            .popup-notificacao {
+                bottom: 20px;
+                right: 20px;
+                left: 20px;
+                border-radius: 15px;
+                transform: translateY(100%);
+            }
+
+            .popup-notificacao.show {
+                transform: translateY(0);
+            }
+        }
+    </style>
 </head>
 <body>
-    <div>
-        <h1>Pagina Principal</h1>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1>🛒 Faturamento de Vendas</h1>
+                <p>ADS - Senac | Qualidade e Teste de Software</p>
+            </div>
+
+            <div class="form-body">
+                <form id="checkout-form">
+                    <div class="form-group">
+                        <label>📦 Selecione o Item:</label>
+                        <select id="sel-produto">
+                            <option value="300.00">⌨️ Teclado Mecânico - R$ 300,00</option>
+                            <option value="120.00">🖱️ Mouse Gamer - R$ 120,00</option>
+                            <option value="1899.90">🖥️ Monitor 4K - R$ 1.899,90</option>
+                            <option value="459.90">🎧 Headset Gamer - R$ 459,90</option>
+                            <option value="89.90">🔊 Caixa de Som Bluetooth - R$ 89,90</option>
+                            <option value="1499.90">💻 Notebook Ultrabook - R$ 1.499,90</option>
+                            <option value="39.90">🐭 Mouse Pad XXL - R$ 39,90</option>
+                            <option value="299.90">🎮 Controle Xbox - R$ 299,90</option>
+                            <option value="749.90">📸 Webcam 4K - R$ 749,90</option>
+                            <option value="2999.90">🖨️ Impressora 3D - R$ 2.999,90</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🔢 Quantidade:</label>
+                        <input type="number" id="num-qtd" value="1" min="1" step="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label>🎫 Cupom de Desconto:</label>
+                        <input type="text" id="txt-cupom" placeholder="Digite o cupom aqui">
+                    </div>
+
+                    <button type="button" id="btn-calcular-total" class="btn-calcular">
+                        💰 Fechar Pedido
+                    </button>
+                </form>
+
+                <div class="resultado">
+                    <p>Total a Pagar:</p>
+                    <span id="txt-resultado-total">R$ 0,00</span>
+                </div>           
+            </div>
+
+            <div class="instrucoes">
+                <h3>📖 Instruções de uso:</h3>
+                <ul>
+                    <li><span class="emoji">1️⃣</span> Selecione o produto desejado no menu</li>
+                    <li><span class="emoji">2️⃣</span> Informe a quantidade (mínimo 1)</li>
+                    <li><span class="emoji">3️⃣</span> Digite um cupom válido (se tiver)</li>
+                    <li><span class="emoji">4️⃣</span> Clique em "Fechar Pedido" para ver o total</li>
+                </ul>
+                <div class="cupom-valido">
+                    🏷️ <strong>Cupons válidos:</strong> SENAC10 (10% off) | FATESE20 (20% off)
+                </div>
+                <div class="cupom-valido" style="background: #e3f2fd; margin-top: 8px;">
+                    ✨ <strong>Dica:</strong> Cupons inválidos deixam o campo com <strong>borda VERMELHA</strong>!
+                </div>
+            </div>
+
+            <div class="footer">
+                <p>Projeto Integrado - Qualidade e Teste de Software</p>
+                <p>Professor: Carlos Bruno Oliveira Lopes</p>
+            </div>
+        </div>
     </div>
+
+    <!-- POPUP DE NOTIFICAÇÃO -->
+    <div id="popup-notificacao" class="popup-notificacao">
+        <span class="icone">✅</span>
+        <span class="texto" id="popup-mensagem">Pedido realizado com sucesso!</span>
+        <button class="fechar" id="btn-fechar-popup">✕</button>
+    </div>
+
+    <script>
+        const popup = document.getElementById('popup-notificacao');
+        let timeoutPopup = null;
+
+        function mostrarPopup(mensagem) {
+            document.getElementById('popup-mensagem').innerText = mensagem;
+            if (timeoutPopup) clearTimeout(timeoutPopup);
+            popup.classList.add('show');
+            timeoutPopup = setTimeout(function() {
+                popup.classList.remove('show');
+                timeoutPopup = null;
+            }, 5000);
+        }
+
+        function fecharPopup() {
+            popup.classList.remove('show');
+            if (timeoutPopup) {
+                clearTimeout(timeoutPopup);
+                timeoutPopup = null;
+            }
+        }
+
+        document.getElementById('btn-fechar-popup').addEventListener('click', fecharPopup);
+
+        // ==========================================
+        // FUNÇÃO PARA FORMATAR MOEDA COM SEPARADOR DE MILHAR
+        // ==========================================
+        function formatarMoeda(valor) {
+            // Formata com 2 casas decimais
+            var valorFormatado = valor.toFixed(2);
+            
+            // Separa a parte inteira e decimal
+            var partes = valorFormatado.split('.');
+            var parteInteira = partes[0];
+            var parteDecimal = partes[1];
+            
+            // Adiciona separador de milhar (ponto)
+            parteInteira = parteInteira.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            
+            // Retorna no formato R$ X.XXX,XX
+            return 'R$ ' + parteInteira + ',' + parteDecimal;
+        }
+
+        // ==========================================
+        // CÓDIGO PRINCIPAL
+        // ==========================================
+        document.getElementById('btn-calcular-total').addEventListener('click', function() {
+            var valorPreco = parseFloat(document.getElementById('sel-produto').value);
+            var qtdItens = parseInt(document.getElementById('num-qtd').value);
+            var textoCupom = document.getElementById('txt-cupom').value.trim();
+            var valorCalculado = valorPreco * qtdItens;
+            var cupomUsado = "";
+            
+            if (textoCupom === "SENAC10") {
+                valorCalculado = valorCalculado * 0.90;
+                cupomUsado = " (cupom SENAC10 - 10%)";
+            } else if (textoCupom === "FATESE20") {
+                valorCalculado = valorCalculado * 0.80;
+                cupomUsado = " (cupom FATESE20 - 20%)";
+            }
+            
+            // Usa a função de formatação correta
+            document.getElementById('txt-resultado-total').innerText = formatarMoeda(valorCalculado);
+            
+            var produtoNome = document.getElementById('sel-produto').selectedOptions[0].text;
+            var mensagem = `✅ Pedido enviado! ${produtoNome} x${qtdItens} - Total: ${formatarMoeda(valorCalculado)}${cupomUsado}`;
+            mostrarPopup(mensagem);
+        });
+
+        // ==========================================
+        // TDD: BORDA VERMELHA PARA CUPOM INVÁLIDO
+        // ==========================================
+        const campoCupom = document.getElementById('txt-cupom');
+        const cuponsValidos = ["SENAC10", "FATESE20"];
+
+        function validarCupom() {
+            const valorCupom = campoCupom.value.trim();
+            
+            if (valorCupom === "") {
+                campoCupom.classList.remove('borda-vermelha');
+                campoCupom.classList.remove('borda-verde');
+            } else if (cuponsValidos.includes(valorCupom)) {
+                campoCupom.classList.remove('borda-vermelha');
+                campoCupom.classList.add('borda-verde');
+            } else {
+                campoCupom.classList.remove('borda-verde');
+                campoCupom.classList.add('borda-vermelha');
+            }
+        }
+
+        campoCupom.addEventListener('input', validarCupom);
+        campoCupom.addEventListener('blur', validarCupom);
+        validarCupom();
+
+        document.getElementById('num-qtd').addEventListener('keydown', function(e) {
+            if (e.key === '-' || e.key === 'e') {
+                e.preventDefault();
+            }
+        });
+    </script>
 </body>
 </html>
